@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x12-freight-edi-validator"
+version = "1.0.0"
+description = "Zero-dependency ANSI ASC X12 Freight EDI parser and structural/semantic validator for 204, 990, 214, 210, 997, and 322 motor carrier & intermodal payloads."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [
+  { name = "Scott Elliott — Strong Tower Consulting, LLC" }
+]
+maintainers = [
+  { name = "Strong Tower Consulting, LLC" }
+]
+keywords = [
+  "edi",
+  "x12",
+  "ansi-x12",
+  "edi-204",
+  "edi-990",
+  "edi-214",
+  "edi-210",
+  "edi-997",
+  "edi-322",
+  "freight",
+  "trucking",
+  "tms",
+  "logistics",
+  "intermodal",
+  "strong-tower-consulting"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Office/Business",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing"
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://strongtoweronline.com/calculators/edi-204-214-210-validator"
+Documentation = "https://stjmelliott.github.io/x12-freight-edi-validator/"
+Repository = "https://github.com/stjmelliott/x12-freight-edi-validator"
+Issues = "https://github.com/stjmelliott/x12-freight-edi-validator/issues"
+
+[project.scripts]
+x12-edi-validate = "edi_validator:main"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+py-modules = ["edi_validator"]

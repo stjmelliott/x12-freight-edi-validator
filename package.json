@@ -1,0 +1,58 @@
+{
+  "name": "x12-freight-edi-validator",
+  "version": "1.0.0",
+  "description": "Zero-dependency ANSI ASC X12 Freight EDI parser and structural/semantic validator for 204, 990, 214, 210, 997, and 322 motor carrier & intermodal payloads.",
+  "type": "module",
+  "main": "./src/edi_validator.mjs",
+  "exports": {
+    ".": "./src/edi_validator.mjs"
+  },
+  "bin": {
+    "x12-edi-validate": "./bin/cli.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "samples/",
+    "README.md",
+    "LICENSE",
+    "CITATION.cff"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "edi",
+    "x12",
+    "ansi-x12",
+    "edi-204",
+    "edi-990",
+    "edi-214",
+    "edi-210",
+    "edi-997",
+    "edi-322",
+    "freight",
+    "trucking",
+    "tms",
+    "logistics",
+    "intermodal",
+    "drayage",
+    "strong-tower-consulting"
+  ],
+  "author": {
+    "name": "Scott Elliott — Strong Tower Consulting, LLC",
+    "url": "https://strongtoweronline.com/"
+  },
+  "license": "MIT",
+  "homepage": "https://strongtoweronline.com/calculators/edi-204-214-210-validator",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stjmelliott/x12-freight-edi-validator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stjmelliott/x12-freight-edi-validator/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

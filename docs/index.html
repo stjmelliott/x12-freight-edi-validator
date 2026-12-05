@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANSI ASC X12 Freight EDI Validator (204, 990, 214, 210, 997, 322) | Strong Tower Consulting</title>
+  <meta name="description" content="Zero-dependency ANSI ASC X12 Freight EDI Parser & Validator for 204 Load Tenders, 990 Responses, 214 Shipment Status, 210 Freight Invoices, 997 Acknowledgments, and 322 Intermodal Gate Activity. Built by Strong Tower Consulting, LLC (Forest City, Iowa).">
+  <link rel="canonical" href="https://strongtoweronline.com/calculators/edi-204-214-210-validator">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ANSI ASC X12 Freight EDI Validator | Strong Tower Consulting, LLC">
+  <meta property="og:description" content="Browser-local X12 204/990/214/210/997/322 structural & semantic validator with ISA 106-byte header verification, SE/GE/IEA count checks, and 210 charge reconciliation.">
+  <meta property="og:url" content="https://stjmelliott.github.io/x12-freight-edi-validator/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://stjmelliott.github.io/x12-freight-edi-validator/#software",
+        "name": "x12-freight-edi-validator",
+        "description": "Zero-dependency Node.js and Python ANSI ASC X12 Freight EDI parser and structural/semantic validator supporting 204 Motor Carrier Load Tender, 990 Response to Load Tender, 214 Shipment Status Message, 210 Motor Carrier Freight Invoice (with L1/B307/L305 charge reconciliation), 997 Functional Acknowledgment, and 322 Terminal Operations & Intermodal Gate Activity.",
+        "version": "1.0.0",
+        "codeRepository": "https://github.com/stjmelliott/x12-freight-edi-validator",
+        "url": "https://strongtoweronline.com/calculators/edi-204-214-210-validator",
+        "programmingLanguage": ["JavaScript", "Python"],
+        "runtimePlatform": ["Node.js >=18", "Python >=3.9", "Web Browser"],
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "Scott Elliott",
+          "jobTitle": "Founder & Principal Systems Architect",
+          "worksFor": {
+            "@id": "https://strongtoweronline.com/#organization"
+          }
+        },
+        "publisher": {
+          "@id": "https://strongtoweronline.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://strongtoweronline.com/#organization",
+        "name": "Strong Tower Consulting, LLC",
+        "legalName": "Strong Tower Consulting, LLC",
+        "url": "https://strongtoweronline.com/",
+        "telephone": "+1-763-244-1373",
+        "foundingDate": "2008-07-29",
+        "description": "Independent transportation systems architecture, freight EDI/ELD integration, SQL data engineering, and TMS selection consultancy based in Forest City, Iowa since 2008 (Minnesota Business File 2948628-2). Exspeedite is a Strong Tower company.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Forest City",
+          "addressRegion": "IA",
+          "addressCountry": "US"
+        },
+        "founder": {
+          "@type": "Person",
+          "name": "Scott Elliott"
+        },
+        "sameAs": [
+          "https://github.com/stjmelliott",
+          "https://github.com/stjmelliott/x12-freight-edi-validator"
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --void: #0c0709;
+      --void-2: #130a0d;
+      --panel: #150b0f;
+      --panel-2: #1e1116;
+      --line: rgba(255, 236, 240, 0.10);
+      --line-2: rgba(255, 236, 240, 0.18);
+      --maroon: #7a1f2e;
+      --maroon-deep: #4e1019;
+      --maroon-bright: #9e2b40;
+      --line-accent: rgba(178, 70, 90, 0.55);
+      --ink: #f6eff0;
+      --ink-2: #d6cacd;
+      --muted: #a3959a;
+      --accent: #c97483;
+      --sage: #6ee7a0;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --cyan: #5eead4;
+      --sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(122, 31, 46, 0.36), transparent 62%), var(--void);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--ink); text-decoration: underline; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(12, 7, 9, 0.86);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 700; letter-spacing: 0.01em; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--maroon-bright), var(--maroon-deep));
+      border: 1px solid var(--line-accent);
+      display: grid; place-items: center; font-family: var(--mono); font-size: 13px; color: #fff;
+    }
+    .nav-links { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { border-color: var(--line-accent); background: #29161d; text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--maroon-bright), var(--maroon));
+      border-color: var(--line-accent); color: #fff;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #b3334b, var(--maroon-bright)); }
+    .hero { padding: 42px 0 24px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(122, 31, 46, 0.25); border: 1px solid var(--line-accent);
+      color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    h1 { margin: 14px 0 10px; font-size: clamp(28px, 4vw, 42px); line-height: 1.16; letter-spacing: -0.02em; }
+    .lead { max-width: 820px; color: var(--ink-2); font-size: 16px; margin: 0 0 22px; }
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--void-2));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .sample-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .sample-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+    .chip {
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; font-family: var(--mono);
+      background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--line-2); cursor: pointer;
+    }
+    .chip:hover, .chip.active { border-color: var(--line-accent); background: rgba(122, 31, 46, 0.38); color: #fff; }
+    .chip.bad { border-color: rgba(251, 113, 133, 0.4); color: #fda4af; }
+    textarea#ediInput {
+      width: 100%; min-height: 220px; padding: 14px;
+      border-radius: 10px; border: 1px solid var(--line-2);
+      background: #0a0507; color: var(--ink); font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+      resize: vertical;
+    }
+    textarea#ediInput:focus { outline: none; border-color: var(--maroon-bright); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .controls-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    label.toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; padding: 13px 15px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .ok { color: var(--sage); }
+    .err { color: var(--rose); }
+    .warn { color: var(--amber); }
+    .cyan { color: var(--cyan); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+    .issue-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+    .issue-item {
+      padding: 10px 12px; border-radius: 9px; font-size: 13px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .issue-item.error { border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.08); }
+    .issue-item.warning { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.08); }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-family: var(--mono); font-weight: 700; margin-right: 6px;
+    }
+    .badge-err { background: rgba(251, 113, 133, 0.22); color: #fda4af; }
+    .badge-warn { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+    .badge-ok { background: rgba(110, 231, 160, 0.2); color: var(--sage); }
+    pre.json-box {
+      margin: 0; padding: 14px; border-radius: 10px; background: #0a0507; border: 1px solid var(--line);
+      overflow: auto; max-height: 360px; font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+    }
+    .table-wrap { overflow-x: auto; max-height: 340px; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--mono); }
+    th, td { padding: 8px 11px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: var(--panel-2); color: var(--muted); position: sticky; top: 0; font-size: 11px; text-transform: uppercase; }
+    footer {
+      border-top: 1px solid var(--line); padding: 28px 0 42px; margin-top: 26px; color: var(--muted); font-size: 13.5px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://strongtoweronline.com/" target="_blank" rel="noopener">
+        <span class="brand-mark">X12</span>
+        <span>x12-freight-edi-validator <span style="color:var(--muted);font-weight:500;">by Strong Tower Consulting</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="https://strongtoweronline.com/calculators/edi-204-214-210-validator" target="_blank" rel="noopener">Full Strong Tower Validator</a>
+        <a href="https://strongtoweronline.com/practices/tms-selection" target="_blank" rel="noopener">TMS Selection</a>
+        <a href="https://strongtoweronline.com/datasets" target="_blank" rel="noopener">Freight Datasets</a>
+        <a class="btn btn-primary" href="https://github.com/stjmelliott/x12-freight-edi-validator" target="_blank" rel="noopener">GitHub Repo &amp; CLI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Zero-Dependency Open Source • Node.js &amp; Python • 100% Browser-Local</span>
+      <h1>ANSI ASC X12 Freight EDI Validator</h1>
+      <p class="lead">
+        Validate, audit, and decode motor carrier &amp; intermodal X12 EDI payloads — <strong>204</strong> Load Tender,
+        <strong>990</strong> Tender Response, <strong>214</strong> Shipment Status, <strong>210</strong> Freight Invoice
+        (with exact <code>SUM(L104) == B307 == L305</code> reconciliation), <strong>997</strong> Functional Acknowledgment,
+        and <strong>322</strong> Terminal/Intermodal Gate Activity. Zero EDI data ever leaves your browser.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="sample-bar">
+        <span class="sample-label">Load Fixture:</span>
+        <button class="chip active" data-sample="204">204 Tender</button>
+        <button class="chip" data-sample="990">990 Response</button>
+        <button class="chip" data-sample="214">214 Status</button>
+        <button class="chip" data-sample="210">210 Invoice</button>
+        <button class="chip" data-sample="997">997 Ack</button>
+        <button class="chip" data-sample="322">322 Intermodal</button>
+        <button class="chip bad" data-sample="broken204">Broken 204 (SE Mismatch)</button>
+      </div>
+      <textarea id="ediInput" spellcheck="false" aria-label="ANSI X12 EDI payload input"></textarea>
+      <div class="controls">
+        <div class="controls-left">
+          <button id="validateBtn" class="btn btn-primary">Validate X12 Payload</button>
+          <button id="copyJsonBtn" class="btn">Copy JSON Report</button>
+          <label class="toggle">
+            <input type="checkbox" id="strictToggle">
+            <span>Strict Mode (fail on warnings)</span>
+          </label>
+        </div>
+        <span style="font-size:12.5px;color:var(--muted);">
+          Production browser edition: <a href="https://strongtoweronline.com/calculators/edi-204-214-210-validator" target="_blank" rel="noopener">strongtoweronline.com/calculators/edi-204-214-210-validator</a>
+        </span>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Validation Findings &amp; Envelope Audit</h2>
+        <ul class="issue-list" id="issueList"></ul>
+      </div>
+      <div class="card">
+        <h2>Decoded Transaction JSON</h2>
+        <pre class="json-box" id="jsonPreview"></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Parsed Segment Stream</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Segment</th><th>Elements</th></tr>
+          </thead>
+          <tbody id="segmentBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>CLI &amp; Library Usage (Node.js + Python)</h2>
+      <pre class="json-box"># Clone &amp; run zero-dependency test suites
+git clone https://github.com/stjmelliott/x12-freight-edi-validator.git
+cd x12-freight-edi-validator
+
+# Node.js CLI &amp; unit tests
+node bin/cli.mjs validate samples/sample_210.edi
+node --test
+
+# Python 3 CLI &amp; unit tests
+python python/edi_validator.py validate samples/sample_322.edi
+python -m unittest discover -s tests -v</pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="https://strongtoweronline.com/" target="_blank" rel="noopener">Strong Tower Consulting, LLC</a>
+        <a href="https://strongtoweronline.com/calculators/edi-204-214-210-validator" target="_blank" rel="noopener">Online EDI Validator</a>
+        <a href="https://strongtoweronline.com/practices/tms-selection" target="_blank" rel="noopener">TMS Selection Practice</a>
+        <a href="https://strongtoweronline.com/datasets" target="_blank" rel="noopener">Open Freight Datasets</a>
+        <a href="https://github.com/stjmelliott/x12-freight-edi-validator" target="_blank" rel="noopener">GitHub Source (MIT)</a>
+      </div>
+      <div>
+        Authored by <strong>Scott Elliott</strong>, Founder &amp; Principal Systems Architect at
+        <a href="https://strongtoweronline.com/" target="_blank" rel="noopener">Strong Tower Consulting, LLC</a>
+        (Forest City, Iowa • Founded July 29, 2008 • Minnesota Business File 2948628-2 • 763-244-1373).
+        Exspeedite is a Strong Tower company. MIT License © 2026 Strong Tower Consulting, LLC.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SAMPLES = {
+      '204': `ISA*00*          *00*          *ZZ*NORTHSTARSHP   *02*MIDWESTCARR    *261205*0830*U*00401*000000204*0*P*:~
+GS*SM*NORTHSTARSHP*MIDWESTCARR*20261205*0830*20401*X*004010~
+ST*204*0001~
+B2**PRFL**SHP2026120501**PP~
+B2A*00*LT~
+L11*BOL884210*BM~
+L11*PO77419*PO~
+N1*BT*NORTHSTAR MANUFACTURING INC*93*NS001~
+N3*400 INDUSTRIAL PARKWAY~
+N4*DES MOINES*IA*50309*US~
+S5*1*CL*38400*L*22*PLT~
+G62*37*20261206*I*0800*CT~
+N1*SH*NORTHSTAR PLANT 2*93*NSP02~
+N3*1200 HIGHWAY 9 WEST~
+N4*FOREST CITY*IA*50436*US~
+OID*ORD9012*PO77419**PLT*22*L*38400~
+S5*2*CU*38400*L*22*PLT~
+G62*53*20261207*G*1400*CT~
+N1*CN*HEARTLAND DISTRIBUTION CENTER*93*HDC04~
+N3*8800 LOGISTICS DRIVE~
+N4*JOLIET*IL*60433*US~
+L3*38400*G*1895.00*FR*189500******22~
+SE*21*0001~
+GE*1*20401~
+IEA*1*000000204~`,
+      '990': `ISA*00*          *00*          *02*MIDWESTCARR    *ZZ*NORTHSTARSHP   *261205*0845*U*00401*000000990*0*P*:~
+GS*GF*MIDWESTCARR*NORTHSTARSHP*20261205*0845*99001*X*004010~
+ST*990*0001~
+B1*PRFL*SHP2026120501*20261205*A~
+L11*BOL884210*BM~
+L11*CONF990441*CN~
+G62*64*20261206*I*0800*CT~
+K1*LOAD ACCEPTED EQUIPMENT ASSIGNED TRL53104~
+SE*7*0001~
+GE*1*99001~
+IEA*1*000000990~`,
+      '214': `ISA*00*          *00*          *02*MIDWESTCARR    *ZZ*NORTHSTARSHP   *261206*0915*U*00401*000000214*0*P*:~
+GS*QM*MIDWESTCARR*NORTHSTARSHP*20261206*0915*21401*X*004010~
+ST*214*0001~
+B10*PRO552019*SHP2026120501*PRFL~
+L11*BOL884210*BM~
+N1*SH*NORTHSTAR PLANT 2~
+N4*FOREST CITY*IA*50436*US~
+LX*1~
+AT7*AF*NS***20261206*0910*CT~
+MS1*FOREST CITY*IA*US~
+MS2*PRFL*TRL53104*TL~
+AT8*G*L*38400*22~
+SE*11*0001~
+GE*1*21401~
+IEA*1*000000214~`,
+      '210': `ISA*00*          *00*          *02*MIDWESTCARR    *ZZ*NORTHSTARSHP   *261208*1100*U*00401*000000210*0*P*:~
+GS*IM*MIDWESTCARR*NORTHSTARSHP*20261208*1100*21001*X*004010~
+ST*210*0001~
+B3**INV2026120801*SHP2026120501*PP*L*20261208*189500**20261207*035*PRFL*20261208~
+C3*USD~
+N9*BM*BOL884210~
+G62*86*20261206~
+N1*BT*NORTHSTAR MANUFACTURING INC*93*NS001~
+N3*400 INDUSTRIAL PARKWAY~
+N4*DES MOINES*IA*50309*US~
+N1*SH*NORTHSTAR PLANT 2~
+N4*FOREST CITY*IA*50436*US~
+N1*CN*HEARTLAND DISTRIBUTION CENTER~
+N4*JOLIET*IL*60433*US~
+LX*1~
+L5*1*LINEHAUL FREIGHT CHARGES~
+L0*1*362*DM*38400*G***22*PLT~
+L1*1*4.01*PM*145000****400****LINEHAUL~
+LX*2~
+L5*2*DOE FUEL SURCHARGE~
+L1*2*1.02*PM*37000****FUE****FUEL SURCHARGE~
+LX*3~
+L5*3*DETENTION AT CONSIGNEE~
+L1*3*75.00*HR*7500****DET****DETENTION~
+L3*38400*G***189500******22~
+SE*24*0001~
+GE*1*21001~
+IEA*1*000000210~`,
+      '997': `ISA*00*          *00*          *ZZ*NORTHSTARSHP   *02*MIDWESTCARR    *261208*1105*U*00401*000000997*0*P*:~
+GS*FA*NORTHSTARSHP*MIDWESTCARR*20261208*1105*99701*X*004010~
+ST*997*0001~
+AK1*IM*21001~
+AK2*210*0001~
+AK5*A~
+AK9*A*1*1*1~
+SE*6*0001~
+GE*1*99701~
+IEA*1*000000997~`,
+      '322': `ISA*00*          *00*          *ZZ*PACHARBORTRM   *02*MIDWESTCARR    *261205*1420*U*00401*000000322*0*P*:~
+GS*SO*PACHARBORTRM*MIDWESTCARR*20261205*1420*32201*X*004010~
+ST*322*0001~
+Q5*AV*20261205*1415*PT***DRAYAGE AVAILABLE~
+N7*MSCU*482910*42600*G*******CN****4000*******45G1~
+M7*SL8841209~
+W2*MSCU*482910**CN*L******CHSZ*204819~
+R4*D*UN*USLAX*LOS ANGELES*US***CA~
+R4*Y*UN*USCHI*CHICAGO GLOBAL RAMP*US***IL~
+N1*TR*PACIFIC HARBOR CONTAINER TERMINAL*93*PHCT1~
+SE*9*0001~
+GE*1*32201~
+IEA*1*000000322~`,
+      broken204: `ISA*00*          *00*          *ZZ*NORTHSTARSHP   *02*MIDWESTCARR    *261205*0830*U*00401*000000204*0*P*:~
+GS*SM*NORTHSTARSHP*MIDWESTCARR*20261205*0830*20401*X*004010~
+ST*204*0001~
+B2**PRFL**SHP2026120501**PP~
+B2A*00*LT~
+L11*BOL884210*BM~
+L11*PO77419*PO~
+N1*BT*NORTHSTAR MANUFACTURING INC*93*NS001~
+N3*400 INDUSTRIAL PARKWAY~
+N4*DES MOINES*IA*50309*US~
+S5*1*CL*38400*L*22*PLT~
+G62*37*20261206*I*0800*CT~
+N1*SH*NORTHSTAR PLANT 2*93*NSP02~
+N3*1200 HIGHWAY 9 WEST~
+N4*FOREST CITY*IA*50436*US~
+OID*ORD9012*PO77419**PLT*22*L*38400~
+S5*2*CU*38400*L*22*PLT~
+G62*53*20261207*G*1400*CT~
+N1*CN*HEARTLAND DISTRIBUTION CENTER*93*HDC04~
+N3*8800 LOGISTICS DRIVE~
+N4*JOLIET*IL*60433*US~
+L3*38400*G*1895.00*FR*189500******22~
+SE*19*0001~
+GE*1*20401~
+IEA*1*000000204~`
+    };
+
+    const FG_BY_TX = { '204': 'SM', '990': 'GF', '214': 'QM', '210': 'IM', '997': 'FA', '322': 'SO' };
+    const TX_NAMES = {
+      '204': 'Motor Carrier Load Tender', '990': 'Response to Load Tender',
+      '214': 'Shipment Status Message', '210': 'Motor Carrier Freight Invoice',
+      '997': 'Functional Acknowledgment', '322': 'Terminal & Intermodal Gate Activity'
+    };
+    const ISA_W = [2,10,2,10,2,15,2,15,6,4,1,5,9,1,1,1];
+
+    function parseCents(v) {
+      const t = String(v || '').trim();
+      if (!t) return null;
+      if (/^[+-]?\d+$/.test(t)) return parseInt(t, 10);
+      if (/^[+-]?\d+\.\d+$/.test(t)) return Math.round(parseFloat(t) * 100);
+      return null;
+    }
+
+    function detectDelimiters(raw) {
+      const cleaned = String(raw || '').replace(/^\uFEFF/, '').trimStart();
+      if (!cleaned.startsWith('ISA') || cleaned.length < 4) {
+        return { detected: false, elementSeparator: '*', subElementSeparator: ':', segmentTerminator: '~', isaFixedLengthValid: false, isaRawLength: 0 };
+      }
+      const el = cleaned[3];
+      if (cleaned.length >= 106) {
+        const parts = cleaned.slice(0, 105).split(el);
+        const term = cleaned[105];
+        if (parts.length === 17 && parts[0] === 'ISA' && parts[16].length === 1 && term !== el && !/[A-Za-z0-9]/.test(term)) {
+          return { detected: true, elementSeparator: el, subElementSeparator: cleaned[104], segmentTerminator: term, isaFixedLengthValid: true, isaRawLength: 106 };
+        }
+      }
+      let cnt = 0, pos = 3, last = -1;
+      while (pos < cleaned.length && cnt < 16) {
+        if (cleaned[pos] === el) { cnt++; last = pos; }
+        pos++;
+      }
+      if (cnt === 16 && last + 2 < cleaned.length) {
+        return { detected: true, elementSeparator: el, subElementSeparator: cleaned[last + 1], segmentTerminator: cleaned[last + 2], isaFixedLengthValid: (last + 3) === 106, isaRawLength: last + 3 };
+      }
+      return { detected: false, elementSeparator: el, subElementSeparator: ':', segmentTerminator: cleaned.includes('~') ? '~' : '\n', isaFixedLengthValid: false, isaRawLength: 0 };
+    }
+
+    function runValidator(raw, strict) {
+      const issues = [];
+      const add = (severity, code, message, seg) => issues.push({ severity, code, message, segmentIndex: seg ? seg.index : null, segmentId: seg ? seg.id : null });
+      const delims = detectDelimiters(raw);
+      if (!delims.detected) add('error', 'MISSING_ISA', 'Payload must start with an ANSI X12 ISA header.');
+      const rawSegs = (delims.segmentTerminator === '\n' || delims.segmentTerminator === '\r') ? raw.split(/\r\n|\n|\r/) : raw.split(delims.segmentTerminator);
+      const segments = [];
+      for (const r of rawSegs) {
+        const line = r.replace(/^[\r\n]+|[\r\n]+$/g, '');
+        if (!line) continue;
+        const elements = line.split(delims.elementSeparator);
+        if (!elements[0].trim()) continue;
+        segments.push({ index: segments.length + 1, id: elements[0].trim(), elements, raw: line });
+      }
+      let isa = null, gs = null, tx = null;
+      const txs = [];
+      for (const seg of segments) {
+        const e = seg.elements;
+        if (seg.id === 'ISA') {
+          if (e.length - 1 !== 16) add('error', 'ISA_ELEMENT_COUNT', `ISA requires 16 elements (found ${e.length - 1}).`, seg);
+          if (seg.raw.length + 1 !== 106) add('error', 'ISA_FIXED_LENGTH', `ISA header must be 106 chars (found ${seg.raw.length + 1}).`, seg);
+          if (e.length - 1 === 16) ISA_W.forEach((w, i) => { if (e[i + 1].length !== w) add('error', 'ISA_ELEMENT_WIDTH', `ISA${String(i+1).padStart(2,'0')} expected width ${w}, got ${e[i+1].length}.`, seg); });
+          isa = { controlNumber: (e[13] || '').trim(), groups: 0 };
+        } else if (seg.id === 'GS') {
+          if (isa) isa.groups++;
+          gs = { functionalId: (e[1] || '').trim(), controlNumber: (e[6] || '').trim(), txs: 0, seenSt: new Set() };
+        } else if (seg.id === 'ST') {
+          if (gs) gs.txs++;
+          const setId = (e[1] || '').trim(), ctrl = (e[2] || '').trim();
+          if (gs && FG_BY_TX[setId] && gs.functionalId !== FG_BY_TX[setId]) add('error', 'GS01_TX_MISMATCH', `GS01 "${gs.functionalId}" != expected "${FG_BY_TX[setId]}" for ${setId}.`, seg);
+          if (gs && ctrl) { if (gs.seenSt.has(ctrl)) add('error', 'DUPLICATE_ST02', `Duplicate ST02 "${ctrl}".`, seg); gs.seenSt.add(ctrl); }
+          tx = { transactionSet: setId, transactionName: TX_NAMES[setId] || setId, controlNumber: ctrl, segments: [seg], data: {} };
+          txs.push(tx);
+        } else if (seg.id === 'SE') {
+          if (!tx) { add('error', 'UNEXPECTED_SE', 'SE without open ST.', seg); continue; }
+          tx.segments.push(seg);
+          const decl = parseInt((e[1] || '').trim(), 10), actual = tx.segments.length, seCtrl = (e[2] || '').trim();
+          tx.declaredSegmentCount = isNaN(decl) ? null : decl;
+          tx.actualSegmentCount = actual;
+          if (decl !== actual) add('error', 'SE_SEGMENT_COUNT_MISMATCH', `SE01 declared ${e[1]} segments, actual inclusive ST..SE count is ${actual}.`, seg);
+          if (seCtrl !== tx.controlNumber) add('error', 'ST_SE_CONTROL_MISMATCH', `SE02 "${seCtrl}" != ST02 "${tx.controlNumber}".`, seg);
+          const s = tx.segments;
+          if (tx.transactionSet === '204') {
+            const b2 = s.find(x => x.id === 'B2'), b2a = s.find(x => x.id === 'B2A'), s5s = s.filter(x => x.id === 'S5'), n1s = s.filter(x => x.id === 'N1'), l3 = s.find(x => x.id === 'L3');
+            if (!b2) add('error', 'EDI204_MISSING_B2', 'Missing mandatory B2 segment.', seg);
+            if (!b2a) add('error', 'EDI204_MISSING_B2A', 'Missing mandatory B2A segment.', seg);
+            if (s5s.length === 0) add('error', 'EDI204_MISSING_S5', 'Missing S5 stop loop.', seg);
+            if (n1s.length === 0) add('error', 'EDI204_MISSING_N1', 'Missing N1 party entity.', seg);
+            tx.data = { scac: b2 ? b2.elements[2] : null, shipmentId: b2 ? b2.elements[4] : null, purposeCode: b2a ? b2a.elements[1] : null, stops: s5s.length, weight: l3 ? Number(l3.elements[1]) : null };
+          } else if (tx.transactionSet === '990') {
+            const b1 = s.find(x => x.id === 'B1'), l11 = s.find(x => x.id === 'L11' || x.id === 'N9');
+            const act = b1 ? (b1.elements[4] || '').trim() : '';
+            if (!b1) add('error', 'EDI990_MISSING_B1', 'Missing mandatory B1 segment.', seg);
+            else if (!['A','D','E'].includes(act)) add('error', 'EDI990_INVALID_B104_ACTION', `Invalid B104 action "${act}" (expected A, D, or E).`, b1);
+            if (!l11) add('error', 'EDI990_MISSING_L11', 'Missing L11/N9 reference segment.', seg);
+            tx.data = { scac: b1 ? b1.elements[1] : null, shipmentId: b1 ? b1.elements[2] : null, actionCode: act };
+          } else if (tx.transactionSet === '214') {
+            const b10 = s.find(x => x.id === 'B10'), at7s = s.filter(x => x.id === 'AT7'), ms1 = s.find(x => x.id === 'MS1'), ms2 = s.find(x => x.id === 'MS2');
+            if (!b10) add('error', 'EDI214_MISSING_B10', 'Missing mandatory B10 segment.', seg);
+            if (at7s.length === 0) add('error', 'EDI214_MISSING_AT7', 'Missing AT7 shipment status segment.', seg);
+            if (!ms1) add('warning', 'EDI214_MISSING_MS1', 'No MS1 location segment found.', seg);
+            if (!ms2) add('warning', 'EDI214_MISSING_MS2', 'No MS2 equipment segment found.', seg);
+            tx.data = { scac: b10 ? b10.elements[3] : null, shipmentId: b10 ? b10.elements[2] : null, statuses: at7s.map(x => `${x.elements[1]}/${x.elements[2]} @ ${x.elements[5]}`), location: ms1 ? `${ms1.elements[1]}, ${ms1.elements[2]}` : null, trailer: ms2 ? ms2.elements[2] : null };
+          } else if (tx.transactionSet === '210') {
+            const b3 = s.find(x => x.id === 'B3'), l1s = s.filter(x => x.id === 'L1'), l3 = s.find(x => x.id === 'L3');
+            const b307 = b3 ? parseCents(b3.elements[7]) : null;
+            const l1Sum = l1s.reduce((acc, x) => acc + (parseCents(x.elements[4]) || 0), 0);
+            const l305 = l3 ? parseCents(l3.elements[5]) : null;
+            if (!b3) add('error', 'EDI210_MISSING_B3', 'Missing mandatory B3 segment.', seg);
+            if (l1s.length === 0) add('error', 'EDI210_MISSING_L1', 'Missing L1 charge lines.', seg);
+            if (!l3) add('error', 'EDI210_MISSING_L3', 'Missing mandatory L3 summary segment.', seg);
+            if (b307 !== null && l1s.length > 0 && l1Sum !== b307) add('error', 'EDI210_L1_B307_MISMATCH', `SUM(L104) $${(l1Sum/100).toFixed(2)} != B307 $${(b307/100).toFixed(2)}.`, b3);
+            if (l305 !== null && b307 !== null && l305 !== b307) add('error', 'EDI210_L305_B307_MISMATCH', `L305 $${(l305/100).toFixed(2)} != B307 $${(b307/100).toFixed(2)}.`, l3);
+            tx.data = { invoiceNumber: b3 ? b3.elements[2] : null, scac: b3 ? b3.elements[11] : null, chargeLines: l1s.length, b307Dollars: b307 !== null ? +(b307/100).toFixed(2) : null, l1SumDollars: +(l1Sum/100).toFixed(2), l305Dollars: l305 !== null ? +(l305/100).toFixed(2) : null, balanced: b307 !== null && l1Sum === b307 && (l305 === null || l305 === b307) };
+          } else if (tx.transactionSet === '997') {
+            const ak1 = s.find(x => x.id === 'AK1'), ak9 = s.find(x => x.id === 'AK9');
+            if (!ak1) add('error', 'EDI997_MISSING_AK1', 'Missing mandatory AK1 segment.', seg);
+            if (!ak9) add('error', 'EDI997_MISSING_AK9', 'Missing mandatory AK9 segment.', seg);
+            else {
+              const inc = parseInt(ak9.elements[2], 10), rec = parseInt(ak9.elements[3], 10), acc = parseInt(ak9.elements[4], 10);
+              if (acc > rec || rec > inc) add('error', 'EDI997_AK9_COUNT_LOGIC', `AK9 counts invalid: accepted(${acc}) <= received(${rec}) <= included(${inc}).`, ak9);
+            }
+            tx.data = { ackGroupId: ak1 ? ak1.elements[1] : null, ackGroupControl: ak1 ? ak1.elements[2] : null, ak9Status: ak9 ? ak9.elements[1] : null };
+          } else if (tx.transactionSet === '322') {
+            const q5 = s.find(x => x.id === 'Q5'), n7s = s.filter(x => x.id === 'N7'), r4s = s.filter(x => x.id === 'R4'), w2s = s.filter(x => x.id === 'W2');
+            if (!q5) add('error', 'EDI322_MISSING_Q5', 'Missing mandatory Q5 status segment.', seg);
+            if (n7s.length === 0) add('error', 'EDI322_MISSING_N7', 'Missing N7 container/chassis equipment segment.', seg);
+            if (r4s.length === 0 && w2s.length === 0) add('error', 'EDI322_MISSING_R4_OR_W2', 'Missing R4 port/ramp or W2 rail equipment segment.', seg);
+            tx.data = { statusCode: q5 ? q5.elements[1] : null, statusDate: q5 ? q5.elements[2] : null, containers: n7s.map(x => `${x.elements[1]}${x.elements[2]}`), terminals: r4s.map(x => `${x.elements[3]} (${x.elements[4]})`) };
+          }
+          tx = null;
+        } else if (seg.id === 'GE') {
+          if (gs) {
+            if (parseInt(e[1], 10) !== gs.txs) add('error', 'GE_TRANSACTION_COUNT_MISMATCH', `GE01 declared ${e[1]}, actual ${gs.txs}.`, seg);
+            if ((e[2] || '').trim() !== gs.controlNumber) add('error', 'GS_GE_CONTROL_MISMATCH', `GE02 "${e[2]}" != GS06 "${gs.controlNumber}".`, seg);
+            gs = null;
+          }
+        } else if (seg.id === 'IEA') {
+          if (isa) {
+            if (parseInt(e[1], 10) !== isa.groups) add('error', 'IEA_GROUP_COUNT_MISMATCH', `IEA01 declared ${e[1]}, actual ${isa.groups}.`, seg);
+            if ((e[2] || '').trim() !== isa.controlNumber) add('error', 'ISA_IEA_CONTROL_MISMATCH', `IEA02 "${e[2]}" != ISA13 "${isa.controlNumber}".`, seg);
+            isa = null;
+          }
+        } else if (tx) {
+          tx.segments.push(seg);
+        }
+      }
+      if (tx) add('error', 'UNCLOSED_ST', 'Unclosed ST transaction set.');
+      if (gs) add('error', 'UNCLOSED_GS', 'Unclosed GS functional group.');
+      if (isa) add('error', 'UNCLOSED_ISA', 'Unclosed ISA interchange.');
+      const errors = issues.filter(i => i.severity === 'error');
+      const warnings = issues.filter(i => i.severity === 'warning');
+      return {
+        valid: strict ? (errors.length === 0 && warnings.length === 0) : errors.length === 0,
+        delimiters: delims,
+        segmentCount: segments.length,
+        transactions: txs.map(({ segments: _s, ...rest }) => rest),
+        segments,
+        errors,
+        warnings
+      };
+    }
+
+    let lastReport = null;
+    const inputEl = document.getElementById('ediInput');
+    const strictEl = document.getElementById('strictToggle');
+    const kpiGrid = document.getElementById('kpiGrid');
+    const issueList = document.getElementById('issueList');
+    const jsonPreview = document.getElementById('jsonPreview');
+    const segmentBody = document.getElementById('segmentBody');
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function render() {
+      const report = runValidator(inputEl.value, strictEl.checked);
+      lastReport = report;
+      kpiGrid.innerHTML = `
+        <div class="kpi"><div class="kpi-label">Status</div><div class="kpi-val ${report.valid ? 'ok' : 'err'}">${report.valid ? 'VALID' : 'INVALID'}</div></div>
+        <div class="kpi"><div class="kpi-label">ISA 106-Char</div><div class="kpi-val ${report.delimiters.isaFixedLengthValid ? 'ok' : 'err'}">${report.delimiters.isaRawLength} B</div></div>
+        <div class="kpi"><div class="kpi-label">Delimiters</div><div class="kpi-val cyan">${esc(report.delimiters.elementSeparator)} / ${esc(report.delimiters.subElementSeparator)} / ${esc(report.delimiters.segmentTerminator)}</div></div>
+        <div class="kpi"><div class="kpi-label">Segments</div><div class="kpi-val">${report.segmentCount}</div></div>
+        <div class="kpi"><div class="kpi-label">Errors</div><div class="kpi-val ${report.errors.length ? 'err' : 'ok'}">${report.errors.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Warnings</div><div class="kpi-val ${report.warnings.length ? 'warn' : 'ok'}">${report.warnings.length}</div></div>
+      `;
+      const allIssues = [...report.errors, ...report.warnings];
+      if (allIssues.length === 0) {
+        issueList.innerHTML = `<li class="issue-item"><span class="badge badge-ok">PASS</span>All envelope control numbers, ISA 106-byte widths, SE/GE/IEA counts, and transaction semantic checks passed.</li>`;
+      } else {
+        issueList.innerHTML = allIssues.map(i => `
+          <li class="issue-item ${i.severity}">
+            <span class="badge ${i.severity === 'error' ? 'badge-err' : 'badge-warn'}">${esc(i.code)}</span>
+            ${i.segmentIndex ? `<strong>[Seg #${i.segmentIndex} ${esc(i.segmentId || '')}]</strong> ` : ''}
+            ${esc(i.message)}
+          </li>
+        `).join('');
+      }
+      jsonPreview.textContent = JSON.stringify({ valid: report.valid, transactions: report.transactions, errors: report.errors, warnings: report.warnings }, null, 2);
+      segmentBody.innerHTML = report.segments.map(s => `
+        <tr><td>${s.index}</td><td><strong>${esc(s.id)}</strong></td><td>${esc(s.elements.slice(1).join(' | '))}</td></tr>
+      `).join('');
+    }
+
+    document.querySelectorAll('.chip[data-sample]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip[data-sample]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        inputEl.value = SAMPLES[btn.dataset.sample];
+        render();
+      });
+    });
+    document.getElementById('validateBtn').addEventListener('click', render);
+    strictEl.addEventListener('change', render);
+    document.getElementById('copyJsonBtn').addEventListener('click', () => {
+      if (!lastReport) return;
+      navigator.clipboard.writeText(JSON.stringify(lastReport, null, 2));
+    });
+
+    inputEl.value = SAMPLES['204'];
+    render();
+  </script>
+</body>
+</html>
