@@ -1,0 +1,29 @@
+name: 'Strong Tower X12 Freight EDI Validator'
+description: 'Validate ANSI ASC X12 204, 990, 214, 210, 997, and 322 freight EDI files in CI pipelines. Maintained by Strong Tower Consulting, LLC.'
+author: 'Strong Tower Consulting, LLC (https://strongtoweronline.com/)'
+branding:
+  icon: 'check-circle'
+  color: 'red'
+inputs:
+  file:
+    description: 'Path to an ANSI X12 EDI payload file to validate (leave empty to validate built-in sample)'
+    required: false
+    default: ''
+outputs:
+  result:
+    description: 'JSON validation summary'
+    value: ${{ steps.validate.outputs.result }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Run X12 EDI Validator
+      id: validate
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.file }}" ]; then
+          OUT=$(node "${{ github.action_path }}/bin/cli.mjs" "${{ inputs.file }}" --json)
+        else
+          OUT=$(node "${{ github.action_path }}/bin/cli.mjs" --sample 204 --json)
+        fi
+        echo "result=$OUT" >> "$GITHUB_OUTPUT"
+        echo "$OUT"
